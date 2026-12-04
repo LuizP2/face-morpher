@@ -1,0 +1,186 @@
+// Loop principal: câmera -> detecção (no ritmo que der) -> cena -> render a cada frame de vídeo.
+import './style.css';
+import { countCameras, startCamera, stopStream, toCameraError, type CameraState } from './camera';
+import { createConfig, type Config } from './config';
+import { screenToVideo, type Viewport } from './coords';
+import { DetectorClient, type Detections } from './detectorClient';
+import { Renderer, type Marker } from './renderer';
+import { Scene } from './scene';
+import { createUi } from './ui';
+import { VERTEX_COUNT } from './mesh';
+
+const cfg = createConfig();
+const video = document.getElementById('video') as HTMLVideoElement;
+const canvas = document.getElementById('canvas') as HTMLCanvasElement;
+const app = document.getElementById('app')!;
+
+let renderer: Renderer;
+const scene = new Scene(cfg);
+let cam: CameraState | null = null;
+let detector: DetectorClient | null = null;
+let loading = false;
+let running = false;
+
+const stats = { renderFps: 0, detectFps: 0, detectMs: 0, lastRender: 0, lastDetect: 0 };
+const ema = (prev: number, v: number, k = 0.1) => (prev ? prev + (v - prev) * k : v);
+
+const ui = createUi(app, cfg, {
+  start: () => void start(),
+  undo: () => ui.toast(scene.undo() ? 'Desfeito' : 'Nada para desfazer'),
+  reset: () => {
+    scene.reset();
+    ui.toast('Resetado');
+  },
+  switchCamera: () => void switchCamera(),
+  configChanged: (key: keyof Config) => {
+    if (['numFaces', 'minDetectionConfidence'].includes(key)) {
+      cfg.minPresenceConfidence = cfg.minTrackingConfidence = cfg.minDetectionConfidence;
+      detector?.applyConfig(cfg);
+    }
+    if (key === 'handEvery') cfg.autoHandSkip = false; // escolha manual vence o automático
+  },
+});
+
+try {
+  renderer = new Renderer(canvas);
+  ui.showStart();
+} catch (e) {
+  ui.showStart(e instanceof Error ? e.message : String(e));
+}
+
+function viewport(): Viewport {
+  return {
+    width: canvas.clientWidth,
+    height: canvas.clientHeight,
+    videoWidth: video.videoWidth,
+    videoHeight: video.videoHeight,
+    mirror: cam?.mirror ?? true,
+  };
+}
+
+function resize(): void {
+  renderer?.resize(canvas.clientWidth, canvas.clientHeight, Math.min(devicePixelRatio || 1, cfg.maxPixelRatio));
+}
+new ResizeObserver(resize).observe(canvas);
+window.addEventListener('orientationchange', () => setTimeout(resize, 200));
+
+async function openCamera(facing: CameraState['facing']): Promise<void> {
+  cam = await startCamera(video, facing, { width: cfg.videoWidth, height: cfg.videoHeight }, cam?.stream);
+}
+
+async function start(): Promise<void> {
+  if (loading || !renderer) return;
+  loading = true;
+  try {
+    await openCamera('user');
+    ui.hideStart();
+    resize();
+    ui.setCameraSwitch((await countCameras()) > 1);
+    if (!running) {
+      running = true;
+      schedule();
+    }
+    if (!detector) {
+      ui.setStatus('Carregando modelos…');
+      detector = await DetectorClient.create(cfg, onDetections);
+      ui.setStatus('');
+      ui.toast(cfg.touchMode ? 'Arraste o dedo sobre o rosto' : 'Faça uma pinça perto do rosto');
+    }
+  } catch (e) {
+    const err = toCameraError(e);
+    const msg = err.kind === 'unknown' && e instanceof Error ? `${err.message} (${e.message})` : err.message;
+    ui.setStatus('');
+    ui.showStart(msg, 'Tentar de novo');
+  } finally {
+    loading = false;
+  }
+}
+
+async function switchCamera(): Promise<void> {
+  if (!cam || loading) return;
+  loading = true;
+  try {
+    await openCamera(cam.facing === 'user' ? 'environment' : 'user');
+    ui.toast(cam.facing === 'user' ? 'Câmera frontal' : 'Câmera traseira');
+  } catch (e) {
+    ui.toast(toCameraError(e).message);
+  } finally {
+    loading = false;
+  }
+}
+
+// ---------- modo toque (Pointer Events) ----------
+const pointerKey = (e: PointerEvent) => `t${e.pointerId}`;
+function pointerVideo(e: PointerEvent) {
+  const r = canvas.getBoundingClientRect();
+  return screenToVideo(viewport(), { x: e.clientX - r.left, y: e.clientY - r.top });
+}
+canvas.addEventListener('pointerdown', (e) => {
+  if (!cfg.touchMode || !cam) return;
+  canvas.setPointerCapture(e.pointerId);
+  scene.press(pointerKey(e), pointerVideo(e), performance.now());
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (scene.isGrabbing(pointerKey(e))) scene.move(pointerKey(e), pointerVideo(e));
+});
+for (const ev of ['pointerup', 'pointercancel'] as const) {
+  canvas.addEventListener(ev, (e) => scene.release(pointerKey(e)));
+}
+
+// ---------- loop ----------
+const hasVfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+function schedule(): void {
+  if (hasVfc) video.requestVideoFrameCallback(() => tick(performance.now()));
+  else requestAnimationFrame(tick);
+}
+
+let meshBuffers: Float32Array[] = [];
+/** Ganchos só em dev, para os testes e2e. */
+const dev = { skipMeshes: false };
+if (import.meta.env.DEV) Object.assign(window, { __fm: { scene, cfg, dev, viewport, detector: () => detector } });
+function onDetections(res: Detections): void {
+  scene.ingestFaces(res.faces, res.ts);
+  if (res.hands) scene.ingestHands(res.hands, res.ts);
+  stats.detectMs = ema(stats.detectMs, res.ms);
+  if (stats.lastDetect) stats.detectFps = ema(stats.detectFps, 1000 / Math.max(1, res.ts - stats.lastDetect));
+  stats.lastDetect = res.ts;
+  // perfil leve automático: detecção lenta -> mão em frames alternados
+  if (cfg.autoHandSkip && stats.detectMs > 30) cfg.handEvery = Math.max(cfg.handEvery, 2);
+}
+
+function tick(now: number): void {
+  schedule();
+  if (video.readyState < 2 || !renderer) return;
+  if (stats.lastRender) stats.renderFps = ema(stats.renderFps, 1000 / Math.max(1, now - stats.lastRender));
+  stats.lastRender = now;
+
+  // a detecção roda no ritmo dela (worker); o render usa os últimos landmarks
+  void detector?.submit(video, now, cfg.handEvery);
+  scene.prune(now);
+
+  const faces = scene.visibleFaces(now);
+  while (meshBuffers.length < faces.length) meshBuffers.push(new Float32Array(VERTEX_COUNT * 4));
+  const meshes = dev.skipMeshes ? [] : faces.map((t, i) => scene.vertices(t.data, meshBuffers[i]));
+
+  const markers: Marker[] = [];
+  for (const t of scene.hands.tracks.values()) {
+    if (!t.data.landmarks || now - t.lastSeen > 300) continue;
+    const grabbing = scene.isGrabbing(`h${t.id}`);
+    const color: Marker['color'] = grabbing ? [0.2, 1, 0.4, 0.9] : t.data.pinch.closed ? [1, 0.6, 0.2, 0.9] : [1, 1, 1, 0.6];
+    markers.push({ ...t.data.point, size: t.data.pinch.closed ? 26 : 16, color });
+  }
+
+  renderer.draw(video, viewport(), scene.layout, meshes, cfg.showMesh, markers);
+
+  const hands = [...scene.hands.tracks.values()]
+    .map((t) => `#${t.id} ${t.data.pinch.closed ? 'FECHADA' : 'aberta'} (${t.data.pinch.ratio.toFixed(2)})`)
+    .join('\n    ');
+  ui.setStats(
+    `render ${stats.renderFps.toFixed(0)} fps | detecção ${stats.detectFps.toFixed(0)} fps (${stats.detectMs.toFixed(0)} ms)\n` +
+      `delegate ${detector?.delegate ?? '…'} (${detector?.mode ?? '…'}) | vídeo ${video.videoWidth}x${video.videoHeight} | mão a cada ${cfg.handEvery}\n` +
+      `rostos ${faces.length} (rastreados ${scene.faces.tracks.size}) | undo ${scene.history.size}\n` +
+      `mãos: ${hands || '-'}`,
+  );
+}
+
+window.addEventListener('pagehide', () => stopStream(cam?.stream));
