@@ -121,3 +121,10 @@ e2e/run.mjs          Playwright com câmera falsa
   ~2 m) não são detectados.
 - A deformação é 2D: com a cabeça muito de perfil ela acompanha, mas não "dá a volta" no rosto.
 - Com detecção lenta, a malha deformada fica alguns ms atrás do vídeo em movimentos rápidos.
+
+## Publicar no GitHub Pages
+
+O workflow `.github/workflows/pages.yml` testa, builda e publica a cada push na `main`.
+Em **Settings → Pages**, escolha **Source: GitHub Actions**. O site fica em
+`https://<usuario>.github.io/<repo>/`, já em HTTPS, então dá para abrir direto no celular.
+(Pages em repositório privado exige plano pago do GitHub.)
