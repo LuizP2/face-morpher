@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { arrayToLocal, computeFrame } from '../src/faceFrame';
-import { activeTriangles, beginDrag, FaceDeform, History, updateDrag } from '../src/deformation';
+import { activeTriangles, beginDrag, hasFold, FaceDeform, History, updateDrag } from '../src/deformation';
 import { INNER_START, MID_START, meshPositions, OUTER_START, triangulate, VERTEX_COUNT } from '../src/mesh';
 import { makeFace } from './helpers';
 
@@ -148,5 +148,45 @@ describe('KEY_POINTS', () => {
       expect(i).toBeLessThan(OUTER_START);
     }
     expect(KEY_POINTS.filter((i) => i >= INNER_START)).toHaveLength(3);
+  });
+});
+
+describe('proteção contra dobra é local', () => {
+  /** quanto um vértice se moveu entre dois estados */
+  const moved = (a: Float32Array, b: Float32Array, i: number) => Math.hypot(a[i * 2] - b[i * 2], a[i * 2 + 1] - b[i * 2 + 1]);
+
+  it('uma região já espremida não bloqueia arrastos em outra parte do rosto', () => {
+    const { local } = setup();
+    const { triangles } = triangulate(local);
+    const guard = { triangles, rest: local };
+    const def = new FaceDeform();
+    // espreme a região do queixo (152) empurrando-a contra os vizinhos
+    def.disp[152 * 2 + 1] = -0.8;
+    expect(hasFold(triangles, local, def.deformed(local))).toBe(true); // já existe dobra lá embaixo
+    // arrasto na testa (10), longe do queixo, tem que funcionar
+    const before = Float32Array.from(def.disp);
+    const f = { x: local[10 * 2] + def.disp[20], y: local[10 * 2 + 1] + def.disp[21] };
+    const d2 = beginDrag(def, local, f, brush)!;
+    updateDrag(d2, { x: f.x, y: f.y - 0.3 }, brush, guard);
+    expect(moved(before, def.disp, 10)).toBeGreaterThan(0.2);
+  });
+
+  it('girar a cabeça depois de deformar não trava os próximos arrastos', () => {
+    const { local } = setup();
+    const { triangles } = triangulate(local);
+    const def = new FaceDeform();
+    for (const [v, dx] of [[234, 0.5], [454, -0.5]] as const) {
+      const p = { x: local[v * 2] + def.disp[v * 2], y: local[v * 2 + 1] + def.disp[v * 2 + 1] };
+      const d = beginDrag(def, local, p, brush)!;
+      for (let k = 1; k <= 8; k++) updateDrag(d, { x: p.x + (dx * k) / 8, y: p.y }, brush, { triangles, rest: local });
+    }
+    // cabeça girada: um lado do rosto fica comprimido no repouso
+    const turned = Float32Array.from(local);
+    for (let i = 0; i < turned.length; i += 2) if (turned[i] > 0) turned[i] *= 0.6;
+    const before = Float32Array.from(def.disp);
+    const p = { x: turned[2] + def.disp[2], y: turned[3] + def.disp[3] };
+    const d = beginDrag(def, turned, p, brush)!;
+    updateDrag(d, { x: p.x, y: p.y + 0.3 }, brush, { triangles, rest: turned });
+    expect(moved(before, def.disp, 1)).toBeGreaterThan(0.2);
   });
 });

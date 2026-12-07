@@ -68,25 +68,44 @@ export function beginDrag(
   return { target, weights, start: grab, applied: { x: 0, y: 0 }, snapshot: Float32Array.from(target.disp) };
 }
 
-/** Triângulo invertido ou esmagado (< 20% da área original) em relação à malha sem deformação. */
-export function hasFold(triangles: Uint16Array, rest: Float32Array, pos: Float32Array): boolean {
-  for (let t = 0; t < triangles.length; t += 3) {
-    const a = triangles[t] * 2;
-    const b = triangles[t + 1] * 2;
-    const c = triangles[t + 2] * 2;
-    const area = (q: Float32Array) =>
-      (q[b] - q[a]) * (q[c + 1] - q[a + 1]) - (q[c] - q[a]) * (q[b + 1] - q[a + 1]);
-    const r = area(rest);
-    if (Math.abs(r) < 1e-9) continue; // degenerado já no repouso (pose de perfil etc.)
-    if (area(pos) / r < 0.2) return true;
+const triArea = (q: Float32Array, a: number, b: number, c: number) =>
+  (q[b] - q[a]) * (q[c + 1] - q[a + 1]) - (q[c] - q[a]) * (q[b + 1] - q[a + 1]);
+
+/** Área de cada triângulo relativa ao repouso (NaN = degenerado já no repouso, ex.: pose de perfil). */
+function areaRatios(triangles: Uint16Array, rest: Float32Array, pos: Float32Array, only?: Uint32Array): Float32Array {
+  const out = new Float32Array(triangles.length / 3).fill(1);
+  const list = only ?? Uint32Array.from(out.keys());
+  for (const t of list) {
+    const a = triangles[t * 3] * 2;
+    const b = triangles[t * 3 + 1] * 2;
+    const c = triangles[t * 3 + 2] * 2;
+    const r = triArea(rest, a, b, c);
+    out[t] = Math.abs(r) < 1e-9 ? NaN : triArea(pos, a, b, c) / r;
   }
-  return false;
+  return out;
+}
+
+const FOLD_RATIO = 0.2;
+
+/** Algum triângulo invertido ou esmagado (< 20% da área original) em relação à malha sem deformação. */
+export function hasFold(triangles: Uint16Array, rest: Float32Array, pos: Float32Array): boolean {
+  return areaRatios(triangles, rest, pos).some((r) => r < FOLD_RATIO);
 }
 
 export interface FoldGuard {
   triangles: Uint16Array;
   /** posições locais sem deformação */
   rest: Float32Array;
+}
+
+/** Triângulos com algum vértice sob o pincel: os únicos que o arrasto pode alterar. */
+function touchedTriangles(drag: Drag, triangles: Uint16Array): Uint32Array {
+  const out: number[] = [];
+  const w = drag.weights;
+  for (let t = 0; t < triangles.length; t += 3) {
+    if (w[triangles[t]] > 0 || w[triangles[t + 1]] > 0 || w[triangles[t + 2]] > 0) out.push(t / 3);
+  }
+  return Uint32Array.from(out);
 }
 
 /**
@@ -99,16 +118,30 @@ export function updateDrag(drag: Drag, current: Vec2, p: BrushParams, guard?: Fo
   const step = { x: total.x - drag.applied.x, y: total.y - drag.applied.y };
   const { disp } = drag.target;
   const before = Float32Array.from(disp);
-  // Com a proteção ligada, se o passo dobrar a malha (arrastos acumulados se cruzando),
-  // tenta frações menores do passo; no pior caso não move.
+  // Proteção local: só olha os triângulos sob o pincel e só recusa o passo se ele PIORAR
+  // um triângulo até dobrar. Triângulos já espremidos (por outro arrasto ou pela pose da
+  // cabeça) não travam o arrasto atual. Se piorar, tenta frações menores; no pior caso não move.
+  const only = guard && touchedTriangles(drag, guard.triangles);
+  const ratios0 = guard && areaRatios(guard.triangles, guard.rest, drag.target.deformed(guard.rest), only);
   for (const f of guard ? [1, 0.5, 0.25, 0.125, 0] : [1]) {
     disp.set(before);
     applyStep(drag, step.x * f, step.y * f, p.maxDisplacement);
-    if (f === 0 || !guard || !hasFold(guard.triangles, guard.rest, drag.target.deformed(guard.rest))) {
+    if (f === 0 || !guard || !worsensFold(guard, drag, only!, ratios0!)) {
       drag.applied = { x: drag.applied.x + step.x * f, y: drag.applied.y + step.y * f };
       return;
     }
   }
+}
+
+function worsensFold(guard: FoldGuard, drag: Drag, only: Uint32Array, ratios0: Float32Array): boolean {
+  const r1 = areaRatios(guard.triangles, guard.rest, drag.target.deformed(guard.rest), only);
+  // só recusa dobras NOVAS (ok -> esmagado, ou esmagado -> invertido); as que já existiam não travam
+  for (const t of only) {
+    const a = ratios0[t];
+    const b = r1[t];
+    if ((a >= FOLD_RATIO && b < FOLD_RATIO) || (a >= 0 && b < 0)) return true;
+  }
+  return false;
 }
 
 function applyStep(drag: Drag, sx: number, sy: number, max: number): void {
