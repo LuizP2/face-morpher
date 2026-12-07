@@ -10,6 +10,8 @@ export interface DetectionResult {
   faces: Points3[];
   /** Um Points3 (21 pontos) por mão; null quando a mão não rodou neste frame. */
   hands: Points3[] | null;
+  /** Mão da pessoa ('esquerda' | 'direita'), na mesma ordem de `hands`. */
+  handedness: string[] | null;
   ms: number;
 }
 
@@ -96,8 +98,11 @@ export class Detector {
     const video = image as HTMLVideoElement;
     const faces = this.face.detectForVideo(video, ts).faceLandmarks.map((l) => toPixels(l, w, h));
     const runHands = this.frame++ % Math.max(1, handEvery) === 0;
-    const hands = runHands ? this.hand.detectForVideo(video, ts).landmarks.map((l) => toPixels(l, w, h)) : null;
-    return { faces, hands, ms: performance.now() - t0 };
+    const hr = runHands ? this.hand.detectForVideo(video, ts) : null;
+    const hands = hr ? hr.landmarks.map((l) => toPixels(l, w, h)) : null;
+    // O MediaPipe rotula supondo imagem espelhada; a nossa entrada não é, então inverte.
+    const handedness = hr ? hr.handedness.map((c) => (c[0]?.categoryName === 'Left' ? 'direita' : 'esquerda')) : null;
+    return { faces, hands, handedness, ms: performance.now() - t0 };
   }
 
   close(): void {

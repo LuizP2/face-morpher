@@ -105,4 +105,67 @@ describe('Scene', () => {
       expect(v[i + 1]).toBe(v[i + 3]);
     }
   });
+
+  it('pinça que fecha logo antes de chegar ao rosto ainda agarra (janela de nova tentativa)', () => {
+    const s = new Scene(createConfig(false));
+    const f = makeFace(300, 240, 60);
+    s.ingestFaces([f], 0);
+    const n = noseOf(f);
+    const at = (x: number, r: number) => makeHand(x, n.y + 60, 60, r);
+    s.ingestHands([at(n.x + 450, 0.1)], 0);
+    s.ingestHands([at(n.x + 450, 0.1)], 33); // fecha longe do rosto
+    expect(s.isGrabbing('h1')).toBe(false);
+    expect([...s.hands.tracks.values()][0].data.status).toMatch(/longe do rosto/);
+    // aproxima do nariz, ainda fechada, em ~300 ms
+    for (let k = 1; k <= 9; k++) {
+      s.ingestFaces([f], 33 + k * 33);
+      s.ingestHands([at(n.x + 450 - k * 50, 0.1)], 33 + k * 33);
+    }
+    expect(s.isGrabbing('h1')).toBe(true);
+    expect([...s.hands.tracks.values()][0].data.status).toBe('agarrou');
+  });
+
+  it('depois da janela, a pinça fechada longe do rosto não agarra mais', () => {
+    const s = new Scene(createConfig(false));
+    const f = makeFace(300, 240, 60);
+    s.ingestFaces([f], 0);
+    const n = noseOf(f);
+    const at = (x: number) => makeHand(x, n.y + 60, 60, 0.1);
+    s.ingestHands([at(n.x + 450)], 0);
+    s.ingestHands([at(n.x + 450)], 33);
+    s.ingestFaces([f], 900);
+    s.ingestHands([at(n.x)], 900);
+    expect(s.isGrabbing('h1')).toBe(false);
+  });
+
+  it('rosto escondido pela mão por alguns quadros ainda pode ser agarrado', () => {
+    const s = new Scene(createConfig(false));
+    const f = makeFace(300, 240, 60);
+    s.ingestFaces([f], 0);
+    s.ingestFaces([], 500); // a mão tapou: o detector não achou o rosto
+    expect(s.press('h9', noseOf(f), 500)).toBe(true);
+  });
+
+  it('mão perto do rosto: detecção que salta é ignorada, mas não para sempre', () => {
+    const s = new Scene(createConfig(false));
+    const f = makeFace(300, 240, 60);
+    s.ingestFaces([f], 0);
+    const n = noseOf(f);
+    s.ingestHands([makeHand(n.x, n.y + 60, 60, 0.8)], 0); // mão aberta perto do rosto
+    const t = [...s.faces.tracks.values()][0];
+    const scale0 = t.data.frame!.scale;
+    s.ingestFaces([makeFace(305, 240, 30)], 33); // detecção ruim
+    expect(t.data.frame!.scale).toBeCloseTo(scale0, 3);
+    for (let k = 2; k <= 12; k++) {
+      s.ingestHands([makeHand(n.x, n.y + 60, 60, 0.8)], k * 33);
+      s.ingestFaces([makeFace(305, 240, 30)], k * 33);
+    }
+    expect(t.data.frame!.scale).toBeLessThan(scale0 * 0.8); // aceitou: o rosto mudou mesmo
+  });
+
+  it('registra a mão (esquerda/direita) para o painel de debug', () => {
+    const s = new Scene(createConfig(false));
+    s.ingestHands([makeHand(100, 100, 60, 0.8)], 0, ['esquerda']);
+    expect([...s.hands.tracks.values()][0].data.side).toBe('esquerda');
+  });
 });

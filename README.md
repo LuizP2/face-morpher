@@ -57,7 +57,13 @@ os aparelhos (redes de visitante costumam isolar).
 | Trocar câmera | **Câmera** (só aparece se houver mais de uma) | **Câmera** (frontal ↔ traseira) |
 
 Indicador da pinça: círculo branco = mão aberta; laranja = pinça fechada sem rosto agarrado;
-verde = arrastando.
+verde = arrastando. Se a pinça fechar um pouco antes de chegar ao rosto, ela continua tentando
+agarrar por 0,6 s. Se a mão tapar o rosto e o detector perdê-lo por um instante, o rosto ainda
+pode ser agarrado na última posição boa (até 1 s).
+
+No painel **Debug**, a linha "mãos" mostra cada mão (esquerda/direita), se a pinça está
+fechada, a razão entre os dedos (fecha abaixo de 0,25) e o resultado do último gesto:
+"agarrou", "sem rosto" ou "longe do rosto".
 
 No modo toque, o mouse também deforma (útil para testar no notebook).
 

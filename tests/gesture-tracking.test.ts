@@ -10,6 +10,12 @@ describe('pinça', () => {
     expect(pinchRatio(makeHand(100, 100, 50, 0.3))).toBeCloseTo(0.3 / 1.0, 1);
     expect(pinchRatio(makeHand(100, 100, 200, 0.3))).toBeCloseTo(pinchRatio(makeHand(0, 0, 50, 0.3)), 5);
   });
+  it('profundidade ruidosa das pontas dos dedos não impede a pinça de fechar', () => {
+    const h = makeHand(100, 100, 60, 0.1);
+    h[4 * 3 + 2] = -40; // polegar "na frente"
+    h[8 * 3 + 2] = 40; // indicador "atrás"
+    expect(pinchRatio(h)).toBeLessThan(0.25);
+  });
   it('precisa de N frames para fechar e ignora um frame isolado', () => {
     const p = new Pinch();
     expect(p.update(0.1, P)).toBeNull();

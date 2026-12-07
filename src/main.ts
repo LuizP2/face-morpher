@@ -145,7 +145,7 @@ const dev = { skipMeshes: false };
 if (import.meta.env.DEV) Object.assign(window, { __fm: { scene, cfg, dev, viewport, detector: () => detector } });
 function onDetections(res: Detections): void {
   scene.ingestFaces(res.faces, res.ts);
-  if (res.hands) scene.ingestHands(res.hands, res.ts);
+  if (res.hands) scene.ingestHands(res.hands, res.ts, res.handedness ?? []);
   stats.detectMs = ema(stats.detectMs, res.ms);
   if (stats.lastDetect) stats.detectFps = ema(stats.detectFps, 1000 / Math.max(1, res.ts - stats.lastDetect));
   stats.lastDetect = res.ts;
@@ -214,7 +214,7 @@ function tick(now: number): void {
   renderer.draw(video, viewport(), scene.layout, meshes, cfg.showMesh, markers);
 
   const hands = [...scene.hands.tracks.values()]
-    .map((t) => `#${t.id} ${t.data.pinch.closed ? 'FECHADA' : 'aberta'} (${t.data.pinch.ratio.toFixed(2)})`)
+    .map((t) => `${t.data.side} ${t.data.pinch.closed ? 'FECHADA' : 'aberta'} (${t.data.pinch.ratio.toFixed(2)}) ${t.data.status}`)
     .join('\n    ');
   ui.setStats(
     `render ${stats.renderFps.toFixed(0)} fps | detecção ${stats.detectFps.toFixed(0)} fps (${stats.detectMs.toFixed(0)} ms)\n` +

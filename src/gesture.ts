@@ -1,14 +1,18 @@
 // Pinça polegar+indicador com histerese e confirmação por N frames.
-import { dist3, mid, px, type Points3, type Vec2 } from './math';
+import { dist, dist3, mid, px, type Points3, type Vec2 } from './math';
 
 const WRIST = 0;
 const THUMB_TIP = 4;
 const INDEX_TIP = 8;
 const MIDDLE_MCP = 9;
 
-/** Distância polegar-indicador normalizada pelo tamanho da mão (punho -> base do dedo médio). */
+/**
+ * Distância polegar-indicador normalizada pelo tamanho da mão (punho -> base do dedo médio).
+ * O numerador é 2D: a profundidade (z) das pontas dos dedos é ruidosa e, dependendo do ângulo
+ * da mão, impedia a pinça de fechar. O denominador fica 3D, para não mudar com a mão de lado.
+ */
 export function pinchRatio(h: Points3): number {
-  return dist3(h, THUMB_TIP, INDEX_TIP) / Math.max(dist3(h, WRIST, MIDDLE_MCP), 1e-3);
+  return dist(px(h, THUMB_TIP), px(h, INDEX_TIP)) / Math.max(dist3(h, WRIST, MIDDLE_MCP), 1e-3);
 }
 
 export const pinchPoint = (h: Points3): Vec2 => mid(px(h, THUMB_TIP), px(h, INDEX_TIP));

@@ -10,7 +10,7 @@ export type ToWorker =
 
 export type FromWorker =
   | { type: 'ready'; delegate: Delegate }
-  | { type: 'result'; ts: number; faces: Float32Array[]; hands: Float32Array[] | null; ms: number }
+  | { type: 'result'; ts: number; faces: Float32Array[]; hands: Float32Array[] | null; handedness: string[] | null; ms: number }
   | { type: 'error'; message: string };
 
 const post = (m: FromWorker, transfer: Transferable[] = []) => (self as unknown as Worker).postMessage(m, transfer);
@@ -49,7 +49,7 @@ self.onmessage = async (ev: MessageEvent<ToWorker>) => {
         detector = null;
         await init('CPU');
       } else {
-        post({ type: 'result', ts: m.ts, faces: [], hands: [], ms: 0 });
+        post({ type: 'result', ts: m.ts, faces: [], hands: [], handedness: [], ms: 0 });
       }
     } finally {
       image.close();
