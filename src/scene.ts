@@ -128,17 +128,23 @@ export class Scene {
     return [...this.faces.tracks.values()].filter((t) => this.isVisible(t, now));
   }
 
-  /** Pinça fechou / dedo tocou: agarra o vértice mais próximo do rosto mais próximo. */
-  press(key: string, p: Vec2, now = Infinity): boolean {
-    this.release(key);
-    let best: { t: Track<FaceData>; local: Vec2; d: number } | null = null;
+  /** Rosto e vértice que uma pinça/toque em `p` agarraria (mesma regra do press). */
+  findGrab(p: Vec2, now = Infinity): { t: Track<FaceData>; local: Vec2; index: number } | null {
+    let best: { t: Track<FaceData>; local: Vec2; index: number; d: number } | null = null;
     for (const t of this.faces.tracks.values()) {
       const f = t.data.frame;
       if (!f || (now !== Infinity && !this.isVisible(t, now))) continue;
       const local = toLocal(f, p);
-      const { dist: d } = nearestVertex(t.data.deform.deformed(t.data.baseLocal), local);
-      if (d <= this.cfg.grabRadius && (!best || d < best.d)) best = { t, local, d };
+      const hit = nearestVertex(t.data.deform.deformed(t.data.baseLocal), local);
+      if (hit.dist <= this.cfg.grabRadius && (!best || hit.dist < best.d)) best = { t, local, index: hit.index, d: hit.dist };
     }
+    return best;
+  }
+
+  /** Pinça fechou / dedo tocou: agarra o vértice mais próximo do rosto mais próximo. */
+  press(key: string, p: Vec2, now = Infinity): boolean {
+    this.release(key);
+    const best = this.findGrab(p, now);
     if (!best) return false;
     const drag = beginDrag(best.t.data.deform, best.t.data.baseLocal, best.local, this.cfg);
     if (!drag) return false;

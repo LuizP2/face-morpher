@@ -83,6 +83,7 @@ export function createUi(container: HTMLElement, cfg: Config, on: UiHandlers): U
     on.configChanged('touchMode');
   });
   const camBtn = btn('⇄ Câmera', 'Trocar câmera', () => on.switchCamera());
+  const pointsBtn = btn('◉ Pontos', 'Mostrar pontos para puxar (P)', () => togglePoints());
   const debugBtn = btn('⚙ Debug', 'Painel de debug (D)', () => toggleDebug());
   const bar = h(
     'div',
@@ -91,6 +92,7 @@ export function createUi(container: HTMLElement, cfg: Config, on: UiHandlers): U
     btn('⟲ Resetar', 'Resetar (R)', () => on.reset()),
     camBtn,
     touchBtn,
+    pointsBtn,
     debugBtn,
   );
 
@@ -139,6 +141,11 @@ export function createUi(container: HTMLElement, cfg: Config, on: UiHandlers): U
     touchBtn.classList.toggle('on', cfg.touchMode);
     syncSliders();
   }
+  function togglePoints(): void {
+    cfg.showPoints = !cfg.showPoints;
+    pointsBtn.classList.toggle('on', cfg.showPoints);
+    on.configChanged('showPoints');
+  }
   function toggleDebug(): void {
     const hidden = panel.classList.toggle('hidden');
     debugBtn.classList.toggle('on', !hidden);
@@ -151,6 +158,7 @@ export function createUi(container: HTMLElement, cfg: Config, on: UiHandlers): U
     if (k === 'r' && !e.ctrlKey && !e.metaKey) on.reset();
     else if (k === 'z') on.undo();
     else if (k === 'd') toggleDebug();
+    else if (k === 'p') togglePoints();
     else return;
     e.preventDefault();
   });

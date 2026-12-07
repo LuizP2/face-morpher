@@ -6,9 +6,11 @@ import { screenToVideo, type Viewport } from './coords';
 import { DetectorClient, type Detections } from './detectorClient';
 import { Renderer, type FaceMesh, type Marker } from './renderer';
 import { activeTriangles } from './deformation';
-import { Scene } from './scene';
+import { Scene, type FaceData } from './scene';
 import { createUi } from './ui';
-import { VERTEX_COUNT } from './mesh';
+import { KEY_POINTS, VERTEX_COUNT } from './mesh';
+import type { Vec2 } from './math';
+import type { Track } from './tracking';
 
 const cfg = createConfig();
 const video = document.getElementById('video') as HTMLVideoElement;
@@ -123,7 +125,9 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointermove', (e) => {
   if (scene.isGrabbing(pointerKey(e))) scene.move(pointerKey(e), pointerVideo(e));
+  hoverPointer = e.pointerType === 'mouse' ? pointerVideo(e) : null;
 });
+canvas.addEventListener('pointerleave', () => (hoverPointer = null));
 for (const ev of ['pointerup', 'pointercancel'] as const) {
   canvas.addEventListener(ev, (e) => scene.release(pointerKey(e)));
 }
@@ -149,6 +153,35 @@ function onDetections(res: Detections): void {
   if (cfg.autoHandSkip && stats.detectMs > 30) cfg.handEvery = Math.max(cfg.handEvery, 2);
 }
 
+// ---------- modo "Pontos" ----------
+const DOT_RING: Marker['color'] = [0.08, 0.07, 0.06, 0.55];
+const DOT: Marker['color'] = [1, 1, 1, 0.95];
+const HOVER: Marker['color'] = [0.2, 1, 0.45, 0.55];
+/** Posição do mouse (sem clicar) no modo toque, para destacar o ponto que seria agarrado. */
+let hoverPointer: Vec2 | null = null;
+
+function guideMarkers(faces: Track<FaceData>[], meshes: FaceMesh[], now: number): Marker[] {
+  const out: Marker[] = [];
+  const at = (v: Float32Array, i: number) => ({ x: v[i * 4], y: v[i * 4 + 1] });
+  faces.forEach((_, f) => {
+    const v = meshes[f]?.vertices;
+    if (!v) return;
+    for (const i of KEY_POINTS) out.push({ ...at(v, i), size: 15, color: DOT_RING }, { ...at(v, i), size: 9, color: DOT });
+  });
+  // onde cada mão (pinça aberta) ou o mouse agarraria agora
+  const probes: Vec2[] = [...scene.hands.tracks.values()]
+    .filter((t) => t.data.landmarks && now - t.lastSeen < 300 && !scene.isGrabbing(`h${t.id}`))
+    .map((t) => t.data.point);
+  if (hoverPointer && cfg.touchMode) probes.push(hoverPointer);
+  for (const p of probes) {
+    const hit = scene.findGrab(p, now);
+    const f = hit ? faces.indexOf(hit.t) : -1;
+    const v = meshes[f]?.vertices;
+    if (hit && v) out.push({ ...at(v, hit.index), size: 30, color: HOVER }, { ...at(v, hit.index), size: 10, color: DOT });
+  }
+  return out;
+}
+
 function tick(now: number): void {
   schedule();
   if (video.readyState < 2 || !renderer) return;
@@ -170,7 +203,7 @@ function tick(now: number): void {
           triangles: activeTriangles(layout.triangles, t.data.deform.disp),
         }));
 
-  const markers: Marker[] = [];
+  const markers: Marker[] = cfg.showPoints ? guideMarkers(faces, meshes, now) : [];
   for (const t of scene.hands.tracks.values()) {
     if (!t.data.landmarks || now - t.lastSeen > 300) continue;
     const grabbing = scene.isGrabbing(`h${t.id}`);

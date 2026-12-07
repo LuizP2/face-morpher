@@ -138,3 +138,15 @@ describe('activeTriangles', () => {
     expect(n).toBeLessThan(triangles.length);
   });
 });
+
+describe('KEY_POINTS', () => {
+  it('são vértices móveis válidos, sem repetição, incluindo orelhas no anel interno', async () => {
+    const { KEY_POINTS } = await import('../src/mesh');
+    expect(new Set(KEY_POINTS).size).toBe(KEY_POINTS.length);
+    for (const i of KEY_POINTS) {
+      expect(i).toBeGreaterThanOrEqual(0);
+      expect(i).toBeLessThan(OUTER_START);
+    }
+    expect(KEY_POINTS.filter((i) => i >= INNER_START)).toHaveLength(3);
+  });
+});

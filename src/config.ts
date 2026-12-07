@@ -37,6 +37,8 @@ export interface Config {
   maxPixelRatio: number;
 
   showMesh: boolean;
+  /** Mostra os pontos-guia e o ponto que a mão/mouse agarraria. */
+  showPoints: boolean;
   touchMode: boolean;
 }
 
@@ -70,6 +72,7 @@ export function createConfig(mobile = isMobileDevice()): Config {
     videoHeight: 480,
     maxPixelRatio: mobile ? 1.5 : 2,
     showMesh: false,
+    showPoints: false,
     touchMode: mobile,
   };
 }

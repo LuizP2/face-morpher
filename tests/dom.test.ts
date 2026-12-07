@@ -67,6 +67,18 @@ describe('ui', () => {
     expect(on.undo).toHaveBeenCalledTimes(2);
   });
 
+  it('botão Pontos e tecla P alternam cfg.showPoints', () => {
+    const cfg = createConfig(false);
+    const on = handlers();
+    createUi(document.body, cfg, on);
+    btnByText(/Pontos/).click();
+    expect(cfg.showPoints).toBe(true);
+    expect(btnByText(/Pontos/).classList.contains('on')).toBe(true);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p' }));
+    expect(cfg.showPoints).toBe(false);
+    expect(on.configChanged).toHaveBeenCalledWith('showPoints');
+  });
+
   it('toggle de toque altera cfg e o rótulo', () => {
     const cfg = createConfig(false);
     createUi(document.body, cfg, handlers());

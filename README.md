@@ -52,6 +52,7 @@ os aparelhos (redes de visitante costumam isolar).
 | Deformar | pinça perto do rosto e arraste | modo **Toque** (já vem ligado): arraste o dedo sobre o rosto. A pinça também funciona |
 | Desfazer último arrasto | `Z` ou **Desfazer** | **Desfazer** |
 | Resetar tudo | `R` ou **Resetar** | **Resetar** |
+| Ver onde dá para puxar | `P` ou **Pontos** | **Pontos** |
 | Painel de debug | `D` ou **Debug** | **Debug** |
 | Trocar câmera | **Câmera** (só aparece se houver mais de uma) | **Câmera** (frontal ↔ traseira) |
 
@@ -59,6 +60,11 @@ Indicador da pinça: círculo branco = mão aberta; laranja = pinça fechada sem
 verde = arrastando.
 
 No modo toque, o mouse também deforma (útil para testar no notebook).
+
+Modo **Pontos**: mostra pontos-guia nas partes boas de puxar (testa, sobrancelhas, nariz,
+bochechas, boca, queixo, laterais e orelhas). Um círculo verde marca o ponto exato que a sua
+pinça aberta (ou o mouse, no modo toque) agarraria naquele lugar. Qualquer ponto do rosto
+pode ser puxado; os pontos-guia só orientam.
 
 ## Painel de debug
 

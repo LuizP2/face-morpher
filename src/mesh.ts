@@ -21,6 +21,24 @@ export const INNER_START = N_LANDMARKS + RING;
 export const OUTER_START = N_LANDMARKS + 2 * RING;
 export const VERTEX_COUNT = N_LANDMARKS + 3 * RING;
 
+const ringPoint = (start: number, ovalIdx: number) => start + 2 * FACE_OVAL.indexOf(ovalIdx as (typeof FACE_OVAL)[number]);
+
+/**
+ * Pontos-guia mostrados no modo "Pontos": partes do rosto boas de puxar.
+ * (Qualquer vértice pode ser agarrado; estes só orientam.)
+ */
+export const KEY_POINTS: readonly number[] = [
+  10, 109, 338, // testa
+  105, 334, // sobrancelhas
+  6, 1, 98, 327, // nariz: ponte, ponta, narinas
+  50, 280, 205, 425, // bochechas
+  61, 291, 0, 17, // boca: cantos, lábio de cima e de baixo
+  152, 148, 377, 172, 397, // queixo e mandíbula
+  234, 454, // laterais do rosto
+  ringPoint(INNER_START, 234), ringPoint(INNER_START, 454), // orelhas (anel interno)
+  ringPoint(INNER_START, 10), // topo da cabeça (anel interno)
+];
+
 export interface RingScales {
   innerRingScale: number;
   outerRingScale: number;
