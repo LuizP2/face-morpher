@@ -38,6 +38,11 @@ void main() {
   }
 }`;
 
+export interface FaceMesh {
+  vertices: Float32Array;
+  triangles: Uint16Array;
+}
+
 export type RGBA = [number, number, number, number];
 
 export interface Marker {
@@ -154,14 +159,16 @@ export class Renderer {
   }
 
   /**
-   * Desenha um frame. `meshes` traz os vértices intercalados [x,y,u,v] de cada rosto.
+   * Desenha um frame. `meshes` traz, por rosto, os vértices intercalados [x,y,u,v] e os
+   * triângulos a desenhar (só os deformados: os outros são idênticos ao vídeo e, se fossem
+   * desenhados, cobririam a deformação de um rosto vizinho).
    * `debugMeshes` desenha arestas e landmarks; `markers` são os indicadores de pinça.
    */
   draw(
     video: TexImageSource,
     vp: Viewport,
     layout: MeshLayout | null,
-    meshes: Float32Array[],
+    meshes: FaceMesh[],
     showDebug: boolean,
     markers: Marker[],
   ): void {
@@ -185,10 +192,11 @@ export class Renderer {
 
     // 2) malhas deformadas por cima
     if (this.layout && meshes.length) {
-      this.setIndices(this.layout.triangles);
       for (const m of meshes) {
-        this.upload(m);
-        gl.drawElements(gl.TRIANGLES, this.layout.triangles.length, gl.UNSIGNED_SHORT, 0);
+        if (!m.triangles.length) continue;
+        this.setIndices(m.triangles);
+        this.upload(m.vertices);
+        gl.drawElements(gl.TRIANGLES, m.triangles.length, gl.UNSIGNED_SHORT, 0);
       }
     }
 
@@ -197,7 +205,7 @@ export class Renderer {
     if (showDebug && this.layout && meshes.length) {
       this.use(this.color, vp, 2.5);
       this.setIndices(this.layout.edges);
-      for (const m of meshes) {
+      for (const { vertices: m } of meshes) {
         this.upload(m);
         this.setColor([0.2, 1, 0.6, 0.35], false);
         gl.drawElements(gl.LINES, this.layout.edges.length, gl.UNSIGNED_SHORT, 0);

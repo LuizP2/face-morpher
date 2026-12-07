@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { arrayToLocal, computeFrame } from '../src/faceFrame';
-import { beginDrag, FaceDeform, History, updateDrag } from '../src/deformation';
+import { activeTriangles, beginDrag, FaceDeform, History, updateDrag } from '../src/deformation';
 import { INNER_START, MID_START, meshPositions, OUTER_START, triangulate, VERTEX_COUNT } from '../src/mesh';
 import { makeFace } from './helpers';
 
@@ -122,5 +122,19 @@ describe('proteção contra dobra', () => {
     const before = areas(local, triangles);
     const after = areas(def.deformed(local), triangles);
     after.forEach((ar, i) => expect(ar / before[i]).toBeGreaterThanOrEqual(0.2));
+  });
+});
+
+describe('activeTriangles', () => {
+  it('sem deformação não desenha nada; com deformação só a região mexida', () => {
+    const { local } = setup();
+    const { triangles } = triangulate(local);
+    const def = new FaceDeform();
+    expect(activeTriangles(triangles, def.disp).length).toBe(0);
+    const p = { x: local[2], y: local[3] };
+    updateDrag(beginDrag(def, local, p, brush)!, { x: p.x + 0.3, y: p.y }, brush);
+    const n = activeTriangles(triangles, def.disp).length;
+    expect(n).toBeGreaterThan(0);
+    expect(n).toBeLessThan(triangles.length);
   });
 });

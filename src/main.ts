@@ -4,7 +4,8 @@ import { countCameras, startCamera, stopStream, toCameraError, type CameraState 
 import { createConfig, type Config } from './config';
 import { screenToVideo, type Viewport } from './coords';
 import { DetectorClient, type Detections } from './detectorClient';
-import { Renderer, type Marker } from './renderer';
+import { Renderer, type FaceMesh, type Marker } from './renderer';
+import { activeTriangles } from './deformation';
 import { Scene } from './scene';
 import { createUi } from './ui';
 import { VERTEX_COUNT } from './mesh';
@@ -160,7 +161,14 @@ function tick(now: number): void {
 
   const faces = scene.visibleFaces(now);
   while (meshBuffers.length < faces.length) meshBuffers.push(new Float32Array(VERTEX_COUNT * 4));
-  const meshes = dev.skipMeshes ? [] : faces.map((t, i) => scene.vertices(t.data, meshBuffers[i]));
+  const layout = scene.layout;
+  const meshes: FaceMesh[] =
+    dev.skipMeshes || !layout
+      ? []
+      : faces.map((t, i) => ({
+          vertices: scene.vertices(t.data, meshBuffers[i]),
+          triangles: activeTriangles(layout.triangles, t.data.deform.disp),
+        }));
 
   const markers: Marker[] = [];
   for (const t of scene.hands.tracks.values()) {

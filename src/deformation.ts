@@ -163,3 +163,15 @@ export class History {
     this.stack = [];
   }
 }
+
+/** Triângulos com pelo menos um vértice deslocado (os demais são idênticos ao vídeo). */
+export function activeTriangles(triangles: Uint16Array, disp: Float32Array): Uint16Array {
+  const out: number[] = [];
+  const moved = (v: number) => disp[v * 2] !== 0 || disp[v * 2 + 1] !== 0;
+  for (let t = 0; t < triangles.length; t += 3) {
+    if (moved(triangles[t]) || moved(triangles[t + 1]) || moved(triangles[t + 2])) {
+      out.push(triangles[t], triangles[t + 1], triangles[t + 2]);
+    }
+  }
+  return Uint16Array.from(out);
+}

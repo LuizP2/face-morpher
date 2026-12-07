@@ -3,375 +3,177 @@
 <head>
 <meta charset="utf-8">
 <title>Face Morpher — apresentação</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /*
-VOICE: festiva e direta, para público misto de evento (empreendedores, jovens, curiosos de tecnologia)
-IDEA: cartaz de rua / lambe-lambe: blocos de cor chapada, letra grossa, uma ideia por folha
-PICTURE: a malha de triângulos do rosto, desenhada e esticada, é o personagem de todos os slides
-COLOUR and TYPE: tinta #14110f, amarelo #ffd23f, magenta #ff3d7f, verde-água #17bfa3; Archivo Black + Inter
-LAYOUT: 16:9, 1280x720, campo de cor sangrando na borda + texto curto; números grandes
+VOICE: explicativa e neutra: mostrar a ideia, sem vender
+IDEA: caderno de demonstração: imagem grande do app funcionando + legenda curta
+PICTURE: capturas reais do app sobre retratos (placeholder), antes/malha/depois
+COLOUR and TYPE: fundo branco, tinta #14110f, um destaque magenta #ff3d7f; Archivo Black nos títulos, Inter no texto
+LAYOUT: 16:9, título curto no alto, imagens dominando, legendas embaixo
 */
 @page { size: 1280px 720px; margin: 0; }
-:root { --ink:#14110f; --y:#ffd23f; --m:#ff3d7f; --t:#17bfa3; --paper:#ffffff; --soft:#f2f0ec; }
+:root { --ink:#14110f; --m:#ff3d7f; --soft:#f2f0ec; --mute:#6b6660; }
 * { box-sizing: border-box; margin: 0; }
-html, body { background: #888; }
 body { font: 22px/1.4 Inter, system-ui, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.s { width: 1280px; height: 720px; position: relative; overflow: hidden; background: var(--paper); page-break-after: always; break-after: page; display: grid; }
-.s:last-child { page-break-after: auto; }
-h1, h2, .big { font-family: 'Archivo Black', Impact, sans-serif; font-weight: 400; line-height: 1.02; letter-spacing: -0.01em; }
-h1 { font-size: 112px; }
-h2 { font-size: 56px; margin-bottom: 22px; text-wrap: balance; }
-p { max-width: 34em; }
-.lead { font-size: 28px; line-height: 1.35; }
-.pad { padding: 64px 72px; }
-.dark { background: var(--ink); color: #fff; }
-.tag { display: inline-block; font-weight: 800; font-size: 18px; padding: 6px 14px; border-radius: 999px; background: var(--ink); color: #fff; }
-.num { position: absolute; right: 36px; bottom: 26px; font: 800 16px Inter, sans-serif; opacity: .45; }
-.dark .num { color: #fff; }
-.two { grid-template-columns: 1fr 1fr; }
-.field { position: relative; display: grid; place-items: center; }
-.field svg { width: 100%; height: 100%; }
-ul.clean { list-style: none; padding: 0; display: grid; gap: 18px; }
-ul.clean li { padding-left: 44px; position: relative; }
-ul.clean li::before { content: ''; position: absolute; left: 0; top: 9px; width: 24px; height: 24px; border-radius: 50%; background: var(--m); }
-ul.clean.t li::before { background: var(--t); }
-ul.clean.y li::before { background: var(--y); }
-b { font-weight: 800; }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 10px; }
-.step { border-radius: 26px; padding: 34px 30px; min-height: 420px; font-size: 24px; }
-.step .big { font-size: 96px; line-height: 1; margin-bottom: 14px; }
-.step h3 { font: 800 30px/1.15 Inter, sans-serif; margin-bottom: 10px; }
-.flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; align-items: stretch; margin-top: 18px; }
-.box { border-radius: 20px; padding: 24px 18px; position: relative; font-size: 19px; line-height: 1.35; min-height: 330px; }
-.box .big { font-size: 40px; display: block; margin-bottom: 8px; }
-.box h3 { font: 800 23px/1.15 Inter, sans-serif; margin-bottom: 6px; }
-.box:not(:last-child)::after { content: '→'; position: absolute; right: -15px; top: 50%; transform: translateY(-50%); font: 800 26px Inter; z-index: 2; color: var(--ink); }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-.stat { border-radius: 22px; padding: 22px 22px 18px; }
-.stat .big { font-size: 64px; display: block; line-height: 1; margin-bottom: 8px; }
-.stat span { font-size: 18px; font-weight: 600; }
-.qr { background: #fff; padding: 18px; border-radius: 22px; }
+.s { width: 1280px; height: 720px; position: relative; overflow: hidden; background: #fff; break-after: page; padding: 56px 64px; display: flex; flex-direction: column; }
+.s:last-child { break-after: auto; }
+h1, h2 { font-family: 'Archivo Black', Impact, sans-serif; font-weight: 400; line-height: 1.04; }
+h1 { font-size: 96px; }
+h2 { font-size: 44px; margin-bottom: 8px; }
+.sub { font-size: 24px; color: var(--mute); max-width: 44em; }
+.row { display: flex; gap: 22px; margin-top: 28px; flex: 1; min-height: 0; align-items: flex-start; }
+figure { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+figure img { display: block; height: 100%; width: auto; border-radius: 16px; object-fit: cover; }
+figcaption { font-size: 19px; line-height: 1.3; }
+figcaption b { display: block; font-weight: 800; font-size: 20px; }
+.arrow { align-self: center; font: 800 34px Inter; color: var(--m); margin-top: -40px; }
+.credit { position: absolute; left: 64px; bottom: 22px; font-size: 14px; color: var(--mute); }
+.num { position: absolute; right: 36px; bottom: 22px; font: 800 15px Inter; color: var(--mute); }
+.tag { font: 800 17px Inter; color: var(--m); margin-bottom: 18px; }
+ul { padding-left: 1.1em; display: grid; gap: 12px; }
+li::marker { color: var(--m); }
+.flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 34px; }
+.box { background: var(--soft); border-radius: 16px; padding: 26px 18px; font-size: 21px; line-height: 1.35; min-height: 380px; position: relative; }
+.box b { display: block; font-size: 23px; margin-bottom: 8px; }
+.box .n { font: 400 46px 'Archivo Black'; color: var(--m); display: block; margin-bottom: 8px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 26px; }
+.cols h3 { font: 800 22px Inter; margin-bottom: 12px; }
+.cols li { font-size: 20px; }
 .qr svg { display: block; width: 100%; height: auto; }
-.url { font: 800 26px Inter, sans-serif; }
-.foot { font-size: 18px; opacity: .75; }
-.label { font: 800 17px Inter, sans-serif; }
 </style>
 </head>
 <body>
 
-<!-- 1 CAPA -->
-<section class="s dark two" style="grid-template-columns: 1.15fr .85fr">
-  <div class="pad" style="display:flex;flex-direction:column;justify-content:center;gap:26px">
-    <span class="tag" style="background:var(--y);color:var(--ink);align-self:start">Expo Favela · Rio de Janeiro</span>
+<!-- 1 -->
+<section class="s" style="flex-direction:row;gap:48px;align-items:center">
+  <div style="flex:1">
+    <div class="tag">Expo Favela · Rio de Janeiro</div>
     <h1>Face<br>Morpher</h1>
-    <p class="lead">Estique, aperte e transforme o rosto com um gesto de mão, ao vivo, direto no navegador do celular.</p>
-    <p class="foot">Visão computacional · gráficos em tempo real · código público no GitHub</p>
+    <p class="sub" style="margin-top:24px">Um app web que deforma rostos em tempo real pela câmera: uma pinça com os dedos (ou o toque na tela) puxa e empurra partes do rosto.</p>
   </div>
-  <div class="field" style="background:var(--m)">
-    <svg data-face='{"pull":[0.0,-0.05,0.55,0.05],"tone":"dark"}' viewBox="-300 -330 600 660"></svg>
+  <div style="display:flex;gap:16px;height:520px;flex:none">
+    <figure><img src="img/a-antes.png" style="height:470px"><figcaption><b>Câmera</b></figcaption></figure>
+    <figure><img src="img/a-depois.png" style="height:470px"><figcaption><b>Depois de alguns arrastos</b></figcaption></figure>
   </div>
+  <div class="credit">Fotos: Unsplash (placeholder). Imagens geradas pelo próprio app.</div>
 </section>
 
-<!-- 2 A IDEIA -->
-<section class="s two">
-  <div class="pad" style="display:flex;flex-direction:column;justify-content:center">
-    <h2>A ideia</h2>
-    <ul class="clean">
-      <li>A câmera encontra o seu rosto e a sua mão.</li>
-      <li>Você faz uma <b>pinça</b> (polegar + indicador) perto do nariz, da bochecha ou da orelha e <b>arrasta</b>.</li>
-      <li>O rosto estica junto, como massinha.</li>
-      <li>A mudança <b>fica</b> e acompanha você quando você mexe a cabeça.</li>
+<!-- 2 -->
+<section class="s">
+  <h2>A ideia</h2>
+  <p class="sub">O rosto é tratado como uma malha elástica presa à imagem.</p>
+  <div class="row" style="height:470px;justify-content:center">
+    <figure><img src="img/a-antes.png" style="height:400px"><figcaption><b>1. Detecta</b>A câmera encontra o rosto.</figcaption></figure>
+    <div class="arrow">→</div>
+    <figure><img src="img/a-malha.png" style="height:400px"><figcaption><b>2. Malha</b>478 pontos viram uma rede de triângulos.</figcaption></figure>
+    <div class="arrow">→</div>
+    <figure><img src="img/a-depois.png" style="height:400px"><figcaption><b>3. Deforma</b>Arrastar um ponto estica a região em volta.</figcaption></figure>
+  </div>
+  <div class="credit">Fotos: Unsplash (placeholder)</div><div class="num">2</div>
+</section>
+
+<!-- 3 -->
+<section class="s" style="flex-direction:row;gap:40px">
+  <div style="flex:.9;display:flex;flex-direction:column;justify-content:center">
+    <h2>O gesto</h2>
+    <p class="sub" style="margin-bottom:22px">Polegar e indicador juntos perto do rosto “agarram” o ponto mais próximo. Mover a mão arrasta. Abrir os dedos solta, e a deformação fica.</p>
+    <ul>
+      <li>No celular, arrastar o dedo na tela faz o mesmo.</li>
+      <li>A distância entre os dedos é medida em relação ao tamanho da mão.</li>
+      <li>Dois limites diferentes (fechar e abrir) evitam que o tremor da câmera solte a pinça.</li>
     </ul>
   </div>
-  <div class="field" style="background:var(--y);grid-template-columns:1fr 1fr;padding:0 30px">
-    <div style="text-align:center"><svg data-face='{"pull":null}' viewBox="-300 -330 600 660" style="height:420px"></svg><div class="label">antes</div></div>
-    <div style="text-align:center"><svg data-face='{"pull":[0.1,0.2,0.6,0.25],"arrow":true}' viewBox="-300 -330 600 660" style="height:420px"></svg><div class="label">depois de uma puxada</div></div>
-  </div>
-  <div class="num">2</div>
-</section>
-
-<!-- 3 COMO USAR -->
-<section class="s pad">
-  <div>
-    <h2>Como usar, em 3 passos</h2>
-    <div class="steps">
-      <div class="step" style="background:var(--y)"><div class="big">1</div><h3>Abra o link</h3><p>Aponte a câmera para o QR code. Não precisa instalar nada, nem criar conta.</p></div>
-      <div class="step" style="background:var(--t)"><div class="big">2</div><h3>Toque em “Iniciar câmera”</h3><p>Permita o acesso. O vídeo aparece em tela cheia, espelhado como num espelho.</p></div>
-      <div class="step" style="background:var(--m);color:#fff"><div class="big">3</div><h3>Pince e arraste</h3><p>Com a mão no ar, ou arrastando o dedo na tela. <b>Desfazer</b> volta um passo, <b>Resetar</b> limpa tudo.</p></div>
-    </div>
+  <div style="flex:1.1;background:var(--soft);border-radius:20px;display:grid;place-items:center;padding:30px">
+    <svg viewBox="0 0 600 420" data-pinch style="width:100%"></svg>
   </div>
   <div class="num">3</div>
 </section>
 
-<!-- 4 PIPELINE -->
-<section class="s pad">
-  <div>
-    <h2>O que acontece a cada quadro do vídeo</h2>
-    <p class="lead" style="margin-bottom:8px">Tudo isso se repete cerca de <b>30 vezes por segundo</b>, dentro do próprio aparelho.</p>
-    <div class="flow">
-      <div class="box" style="background:var(--soft)"><span class="big">1</span><h3>Câmera</h3>O navegador pega o vídeo (640×480 já basta).</div>
-      <div class="box" style="background:var(--y)"><span class="big">2</span><h3>Inteligência artificial</h3>Acha <b>478 pontos</b> no rosto e <b>21</b> em cada mão.</div>
-      <div class="box" style="background:var(--soft)"><span class="big">3</span><h3>Filtro anti-tremor</h3>Suaviza os pontos para a imagem não “tremer”.</div>
-      <div class="box" style="background:var(--t)"><span class="big">4</span><h3>Malha</h3>Os pontos viram uma rede de <b>~1.300 triângulos</b>.</div>
-      <div class="box" style="background:var(--soft)"><span class="big">5</span><h3>Deformação</h3>A pinça empurra os triângulos perto do dedo.</div>
-      <div class="box" style="background:var(--m);color:#fff"><span class="big">6</span><h3>Tela</h3>A placa de vídeo redesenha o rosto esticado.</div>
-    </div>
+<!-- 4 -->
+<section class="s">
+  <h2>A deformação segue o rosto</h2>
+  <p class="sub">Ela é guardada em relação ao próprio rosto (distância entre os olhos e inclinação), não à tela.</p>
+  <div class="row" style="justify-content:center">
+    <figure><img src="img/a-depois.png" style="height:400px"><figcaption><b>Posição original</b></figcaption></figure>
+    <figure><img src="img/b-move-1.png" style="height:400px"><figcaption><b>Mais perto e inclinado</b></figcaption></figure>
+    <figure><img src="img/b-move-2.png" style="height:400px"><figcaption><b>Mais longe e inclinado</b></figcaption></figure>
   </div>
-  <div class="num">4</div>
+  <div class="credit">Fotos: Unsplash (placeholder)</div><div class="num">4</div>
 </section>
 
-<!-- 5 A MALHA -->
-<section class="s two">
-  <div class="field" style="background:var(--ink)">
-    <svg data-face='{"pull":null,"rings":true,"tone":"dark"}' viewBox="-400 -420 800 840"></svg>
+<!-- 5 -->
+<section class="s">
+  <h2>Várias pessoas</h2>
+  <p class="sub">Cada rosto recebe um identificador e tem sua própria deformação. Até 3 rostos no computador e 2 no celular.</p>
+  <div class="row" style="justify-content:center">
+    <figure><img src="img/c-duas-antes.png" style="height:390px"><figcaption><b>Antes</b></figcaption></figure>
+    <div class="arrow">→</div>
+    <figure><img src="img/c-duas-depois.png" style="height:390px"><figcaption><b>Testa puxada à esquerda, bochechas e queixo à direita</b></figcaption></figure>
   </div>
-  <div class="pad" style="display:flex;flex-direction:column;justify-content:center">
-    <h2>O segredo é a malha</h2>
-    <ul class="clean t">
-      <li>Cada triângulo carrega um pedacinho da imagem original. Mover um canto estica aquele pedaço.</li>
-      <li>Um <b>anel livre</b> em volta do rosto cobre orelhas e cabelo, e pode ser puxado para fora.</li>
-      <li>Um <b>anel fixo</b> mais longe nunca se mexe: a deformação se dissolve no fundo sem rasgar a imagem.</li>
-      <li>Sem deformação, a malha fica idêntica ao vídeo, pixel por pixel.</li>
-    </ul>
-  </div>
-  <div class="num" style="color:#fff">5</div>
+  <div class="credit">Fotos: Unsplash (placeholder)</div><div class="num">5</div>
 </section>
 
-<!-- 6 ACOMPANHA -->
-<section class="s two">
-  <div class="pad" style="display:flex;flex-direction:column;justify-content:center">
-    <h2>A deformação anda com você</h2>
-    <p class="lead" style="margin-bottom:24px">O app mede tudo usando o próprio rosto como régua: a <b>distância entre os olhos</b>.</p>
-    <ul class="clean y">
-      <li>Chegou perto da câmera? O nariz esticado cresce junto.</li>
-      <li>Inclinou a cabeça? A puxada gira junto.</li>
-      <li>Saiu do quadro por um instante? A mudança fica guardada por 3 segundos.</li>
-    </ul>
-  </div>
-  <div class="field" style="background:var(--t)">
-    <svg viewBox="-330 -330 660 660" data-follow></svg>
+<!-- 6 -->
+<section class="s">
+  <h2>O que acontece a cada quadro</h2>
+  <p class="sub">Cerca de 30 vezes por segundo, tudo dentro do aparelho.</p>
+  <div class="flow">
+    <div class="box"><span class="n">1</span><b>Câmera</b>Vídeo do navegador (640×480 é suficiente).</div>
+    <div class="box"><span class="n">2</span><b>Detecção</b>MediaPipe encontra 478 pontos do rosto e 21 de cada mão.</div>
+    <div class="box"><span class="n">3</span><b>Filtro</b>One Euro Filter reduz o tremor dos pontos.</div>
+    <div class="box"><span class="n">4</span><b>Malha</b>Pontos + anéis em volta do rosto, ~1.300 triângulos.</div>
+    <div class="box"><span class="n">5</span><b>Deformação</b>Deslocamento por vértice com queda gaussiana em volta do ponto agarrado.</div>
+    <div class="box"><span class="n">6</span><b>Desenho</b>WebGL2 redesenha só os triângulos deformados sobre o vídeo.</div>
   </div>
   <div class="num">6</div>
 </section>
 
-<!-- 7 PINÇA -->
-<section class="s two" style="grid-template-columns:.9fr 1.1fr">
-  <div class="pad" style="display:flex;flex-direction:column;justify-content:center">
-    <h2>Uma pinça que não pisca</h2>
-    <p class="lead" style="margin-bottom:20px">Câmera barata faz os dedos “tremerem”. Para a pinça não abrir e fechar sozinha:</p>
-    <ul class="clean">
-      <li>Fecha só quando os dedos chegam bem perto, e só abre quando afastam bem.</li>
-      <li>Precisa de 2 quadros seguidos para confirmar.</li>
-      <li>A distância é medida em relação ao tamanho da mão: funciona perto ou longe.</li>
-    </ul>
-  </div>
-  <div class="field pad" style="background:var(--soft)">
-    <svg viewBox="0 0 600 420" data-pinch></svg>
+<!-- 7 -->
+<section class="s">
+  <h2>Detalhes técnicos</h2>
+  <div class="cols">
+    <div>
+      <h3>Como foi feito</h3>
+      <ul>
+        <li>TypeScript + Vite, sem framework de interface</li>
+        <li>MediaPipe Tasks Vision (rosto e mãos), em um Web Worker</li>
+        <li>WebGL2 puro para o desenho</li>
+        <li>Triangulação de Delaunay, calculada uma vez</li>
+        <li>Testes automáticos (Vitest) e teste ponta a ponta com câmera simulada</li>
+        <li>Publicado no GitHub Pages a cada atualização</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Como se comporta</h3>
+      <ul>
+        <li>Roda no navegador, sem instalar nada</li>
+        <li>As imagens da câmera não saem do aparelho</li>
+        <li>Usa a GPU e cai para a CPU se ela falhar</li>
+        <li>Modo mais leve automático em celulares</li>
+        <li>Desfazer, resetar, câmera frontal ou traseira</li>
+        <li>Limite: rostos muito pequenos no quadro (pessoa a mais de ~2 m) não são detectados</li>
+      </ul>
+    </div>
   </div>
   <div class="num">7</div>
 </section>
 
-<!-- 8 VÁRIAS PESSOAS -->
-<section class="s two">
-  <div class="field" style="background:var(--y);grid-template-columns:1fr 1fr;padding:0 20px">
-    <div style="text-align:center"><svg data-face='{"pull":[-0.55,0.35,-0.5,0],"arrow":true}' viewBox="-300 -330 600 660" style="height:400px"></svg><div class="label">pessoa 1</div></div>
-    <div style="text-align:center"><svg data-face='{"pull":[0,0.9,0,0.45],"arrow":true}' viewBox="-300 -330 600 660" style="height:400px"></svg><div class="label">pessoa 2</div></div>
+<!-- 8 -->
+<section class="s" style="flex-direction:row;align-items:center;gap:64px">
+  <div style="flex:1">
+    <h2 style="font-size:56px">Demonstração</h2>
+    <p class="sub" style="margin:18px 0 28px">Abra no celular, toque em “Iniciar câmera” e permita o acesso.</p>
+    <p style="font:800 28px Inter">luizp2.github.io/face-morpher</p>
+    <p style="color:var(--mute);margin-top:6px">Código: github.com/LuizP2/face-morpher</p>
   </div>
-  <div class="pad" style="display:flex;flex-direction:column;justify-content:center">
-    <h2>Várias pessoas ao mesmo tempo</h2>
-    <ul class="clean">
-      <li>Até <b>3 rostos</b> no computador e <b>2 no celular</b>.</li>
-      <li>Cada pessoa tem a sua própria deformação, que não se mistura com a dos outros.</li>
-      <li>Cada mão age sobre o rosto mais perto dela.</li>
-      <li>Se as pessoas trocam de lugar, o app sabe quem é quem.</li>
-    </ul>
-  </div>
-  <div class="num">8</div>
-</section>
-
-<!-- 9 LEVE E ACESSÍVEL -->
-<section class="s pad dark">
-  <div>
-    <h2 style="color:var(--y)">Feito para o celular que a gente tem</h2>
-    <div class="stats" style="margin:18px 0 30px">
-      <div class="stat" style="background:var(--y);color:var(--ink)"><span class="big">0</span><span>apps para instalar: é só um link</span></div>
-      <div class="stat" style="background:var(--t);color:var(--ink)"><span class="big">0</span><span>imagens enviadas para servidor: tudo roda no aparelho</span></div>
-      <div class="stat" style="background:var(--m)"><span class="big">640</span><span>pixels de largura já bastam: webcam simples funciona</span></div>
-      <div class="stat" style="background:#fff;color:var(--ink)"><span class="big">R$0</span><span>para usar e para hospedar</span></div>
-    </div>
-    <ul class="clean y" style="grid-template-columns:1fr 1fr;column-gap:40px">
-      <li>Usa a placa de vídeo do aparelho e, se ela falhar, troca sozinho para o processador.</li>
-      <li>A IA roda “em segundo plano”: o vídeo nunca congela, mesmo em aparelho mais lento.</li>
-      <li>Perfil leve automático no celular: menos rostos e menos trabalho por quadro.</li>
-      <li>Funciona em pé ou deitado, com câmera da frente ou de trás.</li>
-    </ul>
-  </div>
-  <div class="num">9</div>
-</section>
-
-<!-- 10 POR DENTRO -->
-<section class="s pad">
-  <div>
-    <h2>Por dentro, para quem curte código</h2>
-    <div class="stats" style="margin:14px 0 30px">
-      <div class="stat" style="background:var(--soft)"><span class="big">694</span><span>pontos na malha de cada rosto</span></div>
-      <div class="stat" style="background:var(--soft)"><span class="big">45</span><span>testes automáticos</span></div>
-      <div class="stat" style="background:var(--soft)"><span class="big">17</span><span>módulos pequenos, cada um com uma função</span></div>
-      <div class="stat" style="background:var(--soft)"><span class="big">1</span><span>push no GitHub e o site se atualiza sozinho</span></div>
-    </div>
-    <ul class="clean t" style="grid-template-columns:1fr 1fr;column-gap:40px">
-      <li><b>TypeScript</b> + <b>Vite</b>, sem framework de interface.</li>
-      <li><b>MediaPipe</b> (Google) para achar rosto e mãos.</li>
-      <li><b>WebGL2</b> puro para desenhar, direto na placa de vídeo.</li>
-      <li>Triangulação de <b>Delaunay</b> e filtro <b>One Euro</b> contra tremor.</li>
-      <li>Proteção que impede a malha de “dobrar” por cima dela mesma.</li>
-      <li>Teste de ponta a ponta com câmera simulada num navegador automático.</li>
-    </ul>
-  </div>
-  <div class="num">10</div>
-</section>
-
-<!-- 11 FUTURO -->
-<section class="s two">
-  <div class="pad" style="display:flex;flex-direction:column;justify-content:center">
-    <h2>E dá pra ir além</h2>
-    <p class="lead" style="margin-bottom:22px">Algumas possibilidades para o projeto:</p>
-    <ul class="clean">
-      <li><b>Oficinas</b> de programação e criatividade: um jeito divertido de mostrar como a IA “enxerga”.</li>
-      <li><b>Eventos e festas</b>: um espelho mágico num telão.</li>
-      <li><b>Arte digital</b>, clipes e performances ao vivo.</li>
-      <li><b>Código público</b>: qualquer pessoa pode estudar, copiar e adaptar.</li>
-    </ul>
-  </div>
-  <div class="field" style="background:var(--m)">
-    <svg data-face='{"pull":[0.6,-0.6,0.5,-0.5],"pull2":[-0.6,-0.6,-0.5,-0.5],"tone":"dark"}' viewBox="-300 -330 600 660" style="height:520px"></svg>
-  </div>
-  <div class="num">11</div>
-</section>
-
-<!-- 12 EXPERIMENTE -->
-<section class="s dark two" style="grid-template-columns:1.1fr .9fr">
-  <div class="pad" style="display:flex;flex-direction:column;justify-content:center;gap:24px">
-    <h1 style="font-size:96px;color:var(--y)">Experimenta aí!</h1>
-    <p class="lead">Aponte a câmera do celular para o QR code, toque em <b>Iniciar câmera</b> e faça uma pinça perto do rosto.</p>
-    <div>
-      <div class="url">luizp2.github.io/face-morpher</div>
-      <div class="foot" style="margin-top:8px">Código: github.com/LuizP2/face-morpher</div>
-    </div>
-  </div>
-  <div class="field" style="background:var(--t)">
-    <div class="qr" style="width:380px" data-qr></div>
-  </div>
+  <div class="qr" style="width:360px" data-qr></div>
 </section>
 
 <script>
 {
-  // ---- rosto em malha (desenho próprio, sem foto) ----
-  const RINGS = [0.0, 0.18, 0.34, 0.5, 0.66, 0.82, 1.0, 1.2, 1.4, 1.9];
-  const K = 30;
   const ns = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
-
-  function faceSVG(svg, opt) {
-    const tone = opt.tone === 'dark';
-    const line = tone ? 'rgba(255,255,255,.55)' : 'rgba(20,17,15,.45)';
-    const dot = tone ? '#fff' : '#14110f';
-    const W = 150, H = 200; // raio do rosto em x/y
-    // pontos base por anel
-    const rings = RINGS.map((r, ri) => {
-      const n = ri === 0 ? 1 : K;
-      return Array.from({ length: n }, (_, i) => {
-        const a = (i / n) * Math.PI * 2 + (ri % 2 ? Math.PI / n : 0);
-        return { x: Math.cos(a) * W * r, y: Math.sin(a) * H * r, fixed: r >= 1.9 };
-      });
-    });
-    // deformação gaussiana: [gx, gy, dx, dy] em unidades do rosto
-    const pulls = [opt.pull, opt.pull2].filter(Boolean);
-    for (const p of pulls) {
-      const [gx, gy, dx, dy] = p, s = 0.42;
-      for (const ring of rings) for (const v of ring) {
-        if (v.fixed) continue;
-        const w = Math.exp(-(((v.x / W - gx) ** 2 + (v.y / H - gy) ** 2) / (2 * s * s)));
-        v.x += w * dx * W; v.y += w * dy * H;
-      }
-    }
-    const g = el('g', {});
-    // fundo do rosto (pele estilizada) seguindo o anel 1.0
-    const outline = rings[6].map((v) => `${v.x},${v.y}`).join(' ');
-    g.append(el('polygon', { points: outline, fill: tone ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.85)' }));
-    // triângulos entre anéis
-    const tri = (a, b, c) => g.append(el('polygon', { points: `${a.x},${a.y} ${b.x},${b.y} ${c.x},${c.y}`, fill: 'none', stroke: line, 'stroke-width': 1.3, 'stroke-linejoin': 'round' }));
-    for (let ri = 1; ri < rings.length; ri++) {
-      const inner = rings[ri - 1], outer = rings[ri];
-      for (let i = 0; i < K; i++) {
-        const o1 = outer[i], o2 = outer[(i + 1) % K];
-        if (ri === 1) { tri(inner[0], o1, o2); continue; }
-        const i1 = inner[i], i2 = inner[(i + 1) % K];
-        if (ri % 2) { tri(i1, o1, i2); tri(i2, o1, o2); } else { tri(i1, o1, o2); tri(i1, o2, i2); }
-      }
-    }
-    // anéis destacados
-    if (opt.rings) {
-      const ringLine = (ri, color, dash, label, ly) => {
-        g.append(el('polygon', { points: rings[ri].map((v) => `${v.x},${v.y}`).join(' '), fill: 'none', stroke: color, 'stroke-width': 4, 'stroke-dasharray': dash }));
-        const t = el('text', { x: 0, y: ly, fill: color, 'text-anchor': 'middle', 'font-family': 'Inter', 'font-weight': 800, 'font-size': 26, stroke: '#14110f', 'stroke-width': 10, 'paint-order': 'stroke' });
-        t.textContent = label; g.append(t);
-      };
-      ringLine(6, '#ffd23f', '', 'contorno do rosto', H * 1.0 - 14);
-      ringLine(8, '#17bfa3', '', 'anel livre (1,4×)', H * 1.4 - 14);
-      ringLine(9, '#ff3d7f', '10 8', 'anel fixo (1,9×)', -H * 1.9 - 14);
-    }
-    // feições simples desenhadas na malha deformada (olhos, nariz, boca)
-    const warp = (x, y) => {
-      let px = x * W, py = y * H;
-      for (const p of pulls) {
-        const [gx, gy, dx, dy] = p, s = 0.42;
-        const w = Math.exp(-(((x - gx) ** 2 + (y - gy) ** 2) / (2 * s * s)));
-        px += w * dx * W; py += w * dy * H;
-      }
-      return [px, py];
-    };
-    const curve = (pts, attrs) => g.append(el('polyline', { points: pts.map(([x, y]) => warp(x, y).join(',')).join(' '), fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...attrs }));
-    const feat = tone ? '#fff' : '#14110f';
-    for (const sx of [-1, 1]) {
-      const eye = Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return [sx * 0.36 + Math.cos(a) * 0.15, -0.18 + Math.sin(a) * 0.07]; });
-      curve(eye, { stroke: feat, 'stroke-width': 6 });
-      curve([[sx * 0.36, -0.18], [sx * 0.36 + 0.001, -0.18]], { stroke: feat, 'stroke-width': 16 });
-    }
-    curve([[0, -0.12], [-0.05, 0.18], [0.05, 0.22]], { stroke: feat, 'stroke-width': 6 });
-    curve(Array.from({ length: 11 }, (_, i) => { const t = i / 10; return [-0.3 + 0.6 * t, 0.45 + Math.sin(t * Math.PI) * 0.1]; }), { stroke: '#ff3d7f', 'stroke-width': 10 });
-    // pontos (landmarks)
-    for (const ring of rings.slice(0, 7)) for (const v of ring) g.append(el('circle', { cx: v.x, cy: v.y, r: 3.2, fill: dot, opacity: 0.8 }));
-    // seta e pinça
-    if (opt.arrow && opt.pull) {
-      const [gx, gy] = opt.pull;
-      const [ex, ey] = warp(gx, gy);
-      g.append(el('line', { x1: gx * W, y1: gy * H, x2: ex, y2: ey, stroke: '#ff3d7f', 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-dasharray': '2 14' }));
-      g.append(el('circle', { cx: ex, cy: ey, r: 22, fill: 'none', stroke: '#14110f', 'stroke-width': 6 }));
-      g.append(el('circle', { cx: ex, cy: ey, r: 8, fill: '#ff3d7f' }));
-    }
-    svg.append(g);
-  }
-
-  for (const svg of document.querySelectorAll('svg[data-face]')) faceSVG(svg, JSON.parse(svg.dataset.face));
-
-  // ---- slide 6: mesma puxada em três posições (perto, girado, longe) ----
-  const follow = document.querySelector('svg[data-follow]');
-  if (follow) {
-    const spots = [[-130, -120, 0.62, -0.25], [150, -40, 0.42, 0.35], [-60, 190, 0.3, 0]];
-    for (const [x, y, s, rot] of spots) {
-      const inner = el('svg', { x: x - 300 * s, y: y - 330 * s, width: 600 * s, height: 660 * s, viewBox: '-300 -330 600 660', overflow: 'visible' });
-      const gg = el('g', { transform: `rotate(${(rot * 180) / Math.PI})` });
-      inner.append(gg);
-      follow.append(inner);
-      const tmp = el('svg', {});
-      faceSVG(tmp, { pull: [0, 0.05, 0.6, 0.1] });
-      gg.append(...tmp.childNodes);
-    }
-  }
-
   // ---- slide 7: gráfico da histerese da pinça ----
   const pin = document.querySelector('svg[data-pinch]');
   if (pin) {
@@ -410,9 +212,10 @@ b { font-weight: 800; }
     zl.textContent = 'zona neutra'; pin.append(zl);
   }
 
-  // ---- QR code ----
-  fetch('qr.svg').then((r) => r.text()).then((s) => { document.querySelector('[data-qr]').innerHTML = s; document.body.dataset.ready = '1'; })
-    .catch(() => { document.body.dataset.ready = '1'; });
+
+  const imgs = [...document.images].map((i) => i.decode().catch(() => {}));
+  Promise.all([...imgs, fetch('qr.svg').then((r) => r.text()).then((s) => (document.querySelector('[data-qr]').innerHTML = s))])
+    .finally(() => (document.body.dataset.ready = '1'));
 }
 </script>
 </body>
